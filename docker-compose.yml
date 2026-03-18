@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  soketi:
+    image: quay.io/soketi/soketi:latest-16-alpine
+    ports:
+      - '6001:6001'
+      - '9601:9601'
+    environment:
+      SOKETI_DEFAULT_APP_ID: restaurant-app
+      SOKETI_DEFAULT_APP_KEY: local-key
+      SOKETI_DEFAULT_APP_SECRET: local-secret
+      SOKETI_DEFAULT_APP_MAX_CONNS: '100'
+      SOKETI_DEBUG: '0'
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.0
+    ports:
+      - '3306:3306'
+    environment:
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_DATABASE: restaurant_saas
+      MYSQL_USER: sail
+      MYSQL_PASSWORD: password
+    volumes:
+      - mysql_data:/var/lib/mysql
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - '6379:6379'
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
