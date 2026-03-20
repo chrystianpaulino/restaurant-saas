@@ -21,7 +21,7 @@ class CategoryController extends Controller
     {
         return response()->json([
             'data' => CategoryResource::collection(
-                Category::withoutGlobalScopes()->orderBy('sort_order')->get()
+                Category::withoutGlobalScopes()->where('tenant_id', TenantContext::getId())->orderBy('sort_order')->get()
             ),
         ]);
     }
@@ -40,7 +40,7 @@ class CategoryController extends Controller
 
     public function show(int $id): JsonResponse
     {
-        $category = Category::withoutGlobalScopes()->find($id);
+        $category = Category::withoutGlobalScopes()->where('tenant_id', TenantContext::getId())->find($id);
         abort_unless($category, 404, 'Category not found.');
 
         return response()->json(['data' => new CategoryResource($category)]);

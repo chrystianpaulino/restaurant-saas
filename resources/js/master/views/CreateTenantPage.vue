@@ -1,133 +1,181 @@
 <template>
-  <div class="min-h-screen bg-gray-50">
-    <div class="flex">
-      <!-- Sidebar -->
-      <aside class="w-64 min-h-screen bg-indigo-800 text-white p-6">
-        <h2 class="text-xl font-bold mb-8">Master Admin</h2>
-        <nav class="space-y-2">
-          <RouterLink to="/master/dashboard" class="block px-3 py-2 rounded hover:bg-indigo-700">
-            Tenants
-          </RouterLink>
-        </nav>
-      </aside>
+  <MasterLayout @logout="handleLogout">
+    <div class="p-4 sm:p-6">
+      <div class="max-w-3xl mx-auto space-y-4">
+        <div>
+          <h1 class="text-2xl font-bold text-gray-900">Novo Tenant</h1>
+          <p class="text-sm text-gray-500 mt-1">
+            Provisiona um restaurante (tenant) e cria um admin inicial. O campo <span class="font-semibold">slug</span> vira o subdomínio.
+          </p>
+        </div>
 
-      <!-- Main -->
-      <main class="flex-1 p-8">
-        <div class="max-w-2xl">
-          <h1 class="text-2xl font-bold text-gray-800 mb-6">Novo Tenant</h1>
+        <div
+          v-if="error"
+          class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl shadow-sm"
+          role="alert"
+          aria-live="polite"
+        >
+          {{ error }}
+        </div>
 
-          <div v-if="error" class="bg-red-50 text-red-600 p-3 rounded mb-4 text-sm">
-            {{ error }}
-          </div>
+        <Card class="p-6 sm:p-8">
+          <form @submit.prevent="handleSubmit" class="space-y-6">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div class="sm:col-span-1">
+                <FormField
+                  id="tenant-name"
+                  label="Nome do Restaurante"
+                  required
+                  :error="fieldError('name')"
+                >
+                  <input
+                    id="tenant-name"
+                    v-model="form.name"
+                    type="text"
+                    required
+                    autocomplete="organization-title"
+                    :class="inputClass('name')"
+                  />
+                </FormField>
+              </div>
 
-          <div v-if="validationErrors" class="bg-red-50 text-red-600 p-3 rounded mb-4 text-sm">
-            <ul class="list-disc pl-4">
-              <li v-for="(msgs, field) in validationErrors" :key="field">
-                {{ msgs[0] }}
-              </li>
-            </ul>
-          </div>
+              <div class="sm:col-span-1">
+                <FormField
+                  id="tenant-slug"
+                  label="Slug (subdomínio)"
+                  required
+                  helper="Use letras minúsculas e hífen (ex.: meu-restaurante)."
+                  :error="fieldError('slug')"
+                >
+                  <input
+                    id="tenant-slug"
+                    v-model="form.slug"
+                    type="text"
+                    required
+                    placeholder="meu-restaurante"
+                    autocomplete="off"
+                    :class="inputClass('slug')"
+                  />
+                </FormField>
+              </div>
 
-          <form @submit.prevent="handleSubmit" class="bg-white rounded-lg shadow p-6 space-y-4">
-            <h2 class="text-lg font-semibold text-gray-700 mb-2">Dados do Restaurante</h2>
-
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Nome</label>
-              <input
-                v-model="form.name"
-                type="text"
-                required
-                class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
+              <div class="sm:col-span-2">
+                <FormField
+                  id="tenant-plan"
+                  label="Plano"
+                  required
+                  :error="fieldError('plan')"
+                >
+                  <select
+                    id="tenant-plan"
+                    v-model="form.plan"
+                    required
+                    :class="inputClass('plan')"
+                  >
+                    <option value="">Selecionar...</option>
+                    <option value="starter">Starter</option>
+                    <option value="professional">Professional</option>
+                    <option value="enterprise">Enterprise</option>
+                  </select>
+                </FormField>
+              </div>
             </div>
 
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Slug</label>
-              <input
-                v-model="form.slug"
-                type="text"
-                required
-                placeholder="meu-restaurante"
-                class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
+            <div class="pt-5 border-t border-gray-200">
+              <h2 class="text-lg font-semibold text-gray-900 mb-4">Admin do Restaurante</h2>
+
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <FormField
+                    id="admin-name"
+                    label="Nome do Admin"
+                    required
+                    :error="fieldError('admin_name')"
+                  >
+                    <input
+                      id="admin-name"
+                      v-model="form.admin_name"
+                      type="text"
+                      required
+                      autocomplete="name"
+                      :class="inputClass('admin_name')"
+                    />
+                  </FormField>
+                </div>
+
+                <div>
+                  <FormField
+                    id="admin-email"
+                    label="E-mail do Admin"
+                    required
+                    :error="fieldError('admin_email')"
+                  >
+                    <input
+                      id="admin-email"
+                      v-model="form.admin_email"
+                      type="email"
+                      required
+                      autocomplete="email"
+                      :class="inputClass('admin_email')"
+                    />
+                  </FormField>
+                </div>
+
+                <div class="sm:col-span-2">
+                  <FormField
+                    id="admin-password"
+                    label="Senha do Admin"
+                    required
+                    helper="Mínimo de 8 caracteres."
+                    :error="fieldError('admin_password')"
+                  >
+                    <input
+                      id="admin-password"
+                      v-model="form.admin_password"
+                      type="password"
+                      required
+                      minlength="8"
+                      autocomplete="current-password"
+                      :class="inputClass('admin_password')"
+                    />
+                  </FormField>
+                </div>
+              </div>
             </div>
 
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Plano</label>
-              <select
-                v-model="form.plan"
-                required
-                class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              >
-                <option value="">Selecionar...</option>
-                <option value="starter">Starter</option>
-                <option value="professional">Professional</option>
-                <option value="enterprise">Enterprise</option>
-              </select>
-            </div>
-
-            <hr class="my-4" />
-            <h2 class="text-lg font-semibold text-gray-700 mb-2">Admin do Restaurante</h2>
-
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Nome do Admin</label>
-              <input
-                v-model="form.admin_name"
-                type="text"
-                required
-                class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
-
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">E-mail do Admin</label>
-              <input
-                v-model="form.admin_email"
-                type="email"
-                required
-                class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
-
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Senha do Admin</label>
-              <input
-                v-model="form.admin_password"
-                type="password"
-                required
-                minlength="8"
-                class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
-
-            <div class="flex space-x-3 pt-4">
-              <button
-                type="submit"
-                :disabled="loading"
-                class="bg-indigo-600 text-white px-6 py-2 rounded hover:bg-indigo-700 disabled:opacity-50"
-              >
-                {{ loading ? 'Criando...' : 'Criar Tenant' }}
-              </button>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-end gap-3 pt-2">
               <RouterLink
                 to="/master/dashboard"
-                class="bg-gray-200 text-gray-700 px-6 py-2 rounded hover:bg-gray-300"
+                class="inline-flex items-center justify-center rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 px-5 py-2.5 text-sm font-semibold transition-colors border border-gray-200"
               >
                 Cancelar
               </RouterLink>
+
+              <Button
+                type="submit"
+                :disabled="loading"
+              >
+                {{ loading ? 'Criando...' : 'Criar Tenant' }}
+              </Button>
             </div>
           </form>
-        </div>
-      </main>
+        </Card>
+      </div>
     </div>
-  </div>
+  </MasterLayout>
 </template>
 
 <script setup>
 import { ref } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
-import { api } from '../stores/auth.js';
+import MasterLayout from '../components/MasterLayout.vue';
+import Card from '../components/ui/Card.vue';
+import Button from '../components/ui/Button.vue';
+import FormField from '../components/ui/FormField.vue';
+import { api, useMasterAuthStore } from '../stores/auth.js';
 
 const router = useRouter();
+const auth = useMasterAuthStore();
 
 const form = ref({
   name: '',
@@ -159,5 +207,21 @@ async function handleSubmit() {
   } finally {
     loading.value = false;
   }
+}
+
+function fieldError(field) {
+  return validationErrors.value?.[field]?.[0] ?? '';
+}
+
+function inputClass(field) {
+  const hasErr = Boolean(fieldError(field));
+  return hasErr
+    ? 'w-full rounded-xl border border-red-400 bg-white px-4 py-2.5 text-sm shadow-sm outline-none focus:ring-2 focus:ring-red-500/30 focus:border-red-500'
+    : 'w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm shadow-sm outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500';
+}
+
+function handleLogout() {
+  auth.logout();
+  router.push('/master/login');
 }
 </script>

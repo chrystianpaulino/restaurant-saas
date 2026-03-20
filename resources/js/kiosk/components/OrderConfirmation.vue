@@ -1,5 +1,9 @@
 <template>
-  <div class="flex flex-col items-center justify-center min-h-screen bg-gray-900 text-white p-8 text-center">
+  <div
+    class="h-full w-full flex flex-col items-center justify-center bg-gray-900 text-white p-6 sm:p-8 text-center"
+    role="status"
+    aria-live="polite"
+  >
     <div class="text-9xl mb-6 animate-bounce">🎉</div>
     <h1 class="text-5xl font-bold text-green-400 mb-4">Pedido confirmado!</h1>
 
@@ -21,7 +25,7 @@
 
     <p class="text-gray-400 text-xl mb-8">Fique de olho no painel para saber quando seu pedido ficar pronto!</p>
 
-    <div class="text-gray-600 text-sm">
+    <div class="text-gray-600 text-sm" aria-live="polite">
       Voltando ao início em {{ countdown }}s...
     </div>
   </div>

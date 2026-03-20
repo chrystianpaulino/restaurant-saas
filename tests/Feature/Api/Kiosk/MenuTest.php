@@ -53,7 +53,7 @@ class MenuTest extends TestCase
             'is_available' => true,
         ]);
 
-        $response = $this->withoutMiddleware(['tenant', 'tenant.active'])
+        $response = $this->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class])
             ->getJson('/api/v1/kiosk/menu');
 
         $response->assertOk()
@@ -91,7 +91,7 @@ class MenuTest extends TestCase
             'is_available' => false,
         ]);
 
-        $response = $this->withoutMiddleware(['tenant', 'tenant.active'])
+        $response = $this->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class])
             ->getJson('/api/v1/kiosk/menu');
 
         $response->assertOk();
@@ -139,7 +139,7 @@ class MenuTest extends TestCase
         TenantContext::clear();
         TenantContext::set($this->tenant);
 
-        $response = $this->withoutMiddleware(['tenant', 'tenant.active'])
+        $response = $this->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class])
             ->getJson('/api/v1/kiosk/menu');
 
         $response->assertOk();
@@ -177,7 +177,7 @@ class MenuTest extends TestCase
             'is_available' => true,
         ]);
 
-        $response = $this->withoutMiddleware(['tenant', 'tenant.active'])
+        $response = $this->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class])
             ->getJson('/api/v1/kiosk/menu');
 
         $response->assertOk();
@@ -189,7 +189,7 @@ class MenuTest extends TestCase
 
     public function test_empty_menu_returns_empty_data_array(): void
     {
-        $response = $this->withoutMiddleware(['tenant', 'tenant.active'])
+        $response = $this->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class])
             ->getJson('/api/v1/kiosk/menu');
 
         $response->assertOk()

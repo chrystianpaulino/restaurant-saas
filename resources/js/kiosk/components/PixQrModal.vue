@@ -1,5 +1,11 @@
 <template>
-  <div class="fixed inset-0 z-40 flex items-center justify-center bg-black/80 p-6">
+  <div
+    class="fixed inset-0 z-40 flex items-center justify-center bg-black/80 p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="pix-modal-title"
+    tabindex="-1"
+  >
     <div class="bg-gray-800 rounded-3xl p-8 max-w-md w-full text-white text-center shadow-2xl">
       <div v-if="paymentStatus === 'paid'" class="py-8">
         <div class="text-8xl mb-4">✅</div>
@@ -8,7 +14,7 @@
       </div>
 
       <div v-else>
-        <h2 class="text-3xl font-bold mb-2">Pague com PIX</h2>
+        <h2 id="pix-modal-title" class="text-3xl font-bold mb-2">Pague com PIX</h2>
         <p class="text-gray-400 mb-6">Escaneie o QR Code para confirmar seu pedido</p>
 
         <!-- QR Code placeholder (real implementation needs gateway) -->
@@ -33,7 +39,11 @@
           Aguardando pagamento...
         </div>
 
-        <button @click="$emit('cancel')" class="mt-6 text-gray-500 hover:text-white text-sm underline">
+        <button
+          type="button"
+          @click="$emit('cancel')"
+          class="mt-6 text-gray-500 hover:text-white text-sm underline"
+        >
           Cancelar pedido
         </button>
       </div>

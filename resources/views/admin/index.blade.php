@@ -6,7 +6,7 @@
     <title>Admin — Painel do Restaurante</title>
     @vite(['resources/css/app.css', 'resources/js/admin/main.js'])
 </head>
-<body class="bg-gray-100">
+<body class="bg-gray-50 antialiased text-gray-900">
     <div id="admin-app"></div>
 </body>
 </html>

@@ -40,6 +40,8 @@
           v-if="order.status === 'pending'"
           @click="$emit('update-status', order.id, 'in_progress')"
           :disabled="isUpdating"
+          type="button"
+          :aria-label="`Iniciar pedido ${order.public_identifier}`"
           class="px-4 py-2 text-sm font-bold rounded-xl bg-yellow-500 hover:bg-yellow-400 disabled:opacity-50 active:scale-95 transition-all"
         >
           Iniciar
@@ -48,6 +50,8 @@
           v-if="order.status === 'in_progress'"
           @click="$emit('update-status', order.id, 'ready')"
           :disabled="isUpdating"
+          type="button"
+          :aria-label="`Marcar como pronto ${order.public_identifier}`"
           class="px-4 py-2 text-sm font-bold rounded-xl bg-green-500 hover:bg-green-400 disabled:opacity-50 active:scale-95 transition-all"
         >
           Pronto ✓
@@ -56,6 +60,8 @@
           v-if="['pending', 'in_progress'].includes(order.status)"
           @click="$emit('update-status', order.id, 'cancelled')"
           :disabled="isUpdating"
+          type="button"
+          :aria-label="`Cancelar pedido ${order.public_identifier}`"
           class="px-3 py-2 text-xs font-bold rounded-xl bg-gray-700 hover:bg-red-700 disabled:opacity-50 active:scale-95 transition-all text-gray-300"
         >
           ✕

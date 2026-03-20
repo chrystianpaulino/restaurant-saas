@@ -60,7 +60,7 @@ class KdsOrderStatusTest extends TestCase
         $cancelled  = $this->createOrder(['status' => 'cancelled', 'customer_name' => 'Eve']);
 
         $response = $this->actingAs($this->staff, 'sanctum')
-            ->withoutMiddleware(['tenant', 'tenant.active'])
+            ->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class, \App\Http\Middleware\RoleMiddleware::class])
             ->getJson('/api/v1/kds/orders');
 
         $response->assertOk()
@@ -81,7 +81,7 @@ class KdsOrderStatusTest extends TestCase
         $order = $this->createOrder(['status' => 'pending']);
 
         $response = $this->actingAs($this->staff, 'sanctum')
-            ->withoutMiddleware(['tenant', 'tenant.active'])
+            ->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class, \App\Http\Middleware\RoleMiddleware::class])
             ->patchJson("/api/v1/kds/orders/{$order->id}/status", [
                 'status' => 'in_progress',
             ]);
@@ -102,7 +102,7 @@ class KdsOrderStatusTest extends TestCase
         $order = $this->createOrder(['status' => 'in_progress']);
 
         $response = $this->actingAs($this->staff, 'sanctum')
-            ->withoutMiddleware(['tenant', 'tenant.active'])
+            ->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class, \App\Http\Middleware\RoleMiddleware::class])
             ->patchJson("/api/v1/kds/orders/{$order->id}/status", [
                 'status' => 'ready',
             ]);
@@ -121,7 +121,7 @@ class KdsOrderStatusTest extends TestCase
         $order = $this->createOrder(['status' => 'pending']);
 
         $response = $this->actingAs($this->staff, 'sanctum')
-            ->withoutMiddleware(['tenant', 'tenant.active'])
+            ->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class, \App\Http\Middleware\RoleMiddleware::class])
             ->patchJson("/api/v1/kds/orders/{$order->id}/status", [
                 'status' => 'ready',
             ]);
@@ -151,7 +151,7 @@ class KdsOrderStatusTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->staff, 'sanctum')
-            ->withoutMiddleware(['tenant', 'tenant.active'])
+            ->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class, \App\Http\Middleware\RoleMiddleware::class])
             ->getJson('/api/v1/kds/orders');
 
         $response->assertOk()
@@ -169,7 +169,7 @@ class KdsOrderStatusTest extends TestCase
         $order = $this->createOrder(['status' => 'pending']);
 
         $this->actingAs($this->staff, 'sanctum')
-            ->withoutMiddleware(['tenant', 'tenant.active'])
+            ->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class, \App\Http\Middleware\RoleMiddleware::class])
             ->patchJson("/api/v1/kds/orders/{$order->id}/status", [
                 'status' => 'in_progress',
             ]);
@@ -186,7 +186,7 @@ class KdsOrderStatusTest extends TestCase
         $order = $this->createOrder(['status' => 'pending']);
 
         $response = $this->actingAs($this->staff, 'sanctum')
-            ->withoutMiddleware(['tenant', 'tenant.active'])
+            ->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class, \App\Http\Middleware\RoleMiddleware::class])
             ->patchJson("/api/v1/kds/orders/{$order->id}/status", [
                 'status' => 'invalid_status',
             ]);
@@ -200,7 +200,7 @@ class KdsOrderStatusTest extends TestCase
         $order = $this->createOrder(['status' => 'delivered']);
 
         $response = $this->actingAs($this->staff, 'sanctum')
-            ->withoutMiddleware(['tenant', 'tenant.active'])
+            ->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class, \App\Http\Middleware\RoleMiddleware::class])
             ->patchJson("/api/v1/kds/orders/{$order->id}/status", [
                 'status' => 'in_progress',
             ]);
@@ -218,7 +218,7 @@ class KdsOrderStatusTest extends TestCase
         $order = $this->createOrder(['status' => 'cancelled']);
 
         $response = $this->actingAs($this->staff, 'sanctum')
-            ->withoutMiddleware(['tenant', 'tenant.active'])
+            ->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class, \App\Http\Middleware\RoleMiddleware::class])
             ->patchJson("/api/v1/kds/orders/{$order->id}/status", [
                 'status' => 'pending',
             ]);

@@ -1,154 +1,242 @@
 <template>
-  <div class="min-h-screen bg-gray-50">
-    <!-- Sidebar + Content -->
-    <div class="flex">
-      <!-- Sidebar -->
-      <aside class="w-64 min-h-screen bg-indigo-800 text-white p-6">
-        <h2 class="text-xl font-bold mb-8">Master Admin</h2>
-        <nav class="space-y-2">
-          <RouterLink to="/master/dashboard" class="block px-3 py-2 rounded hover:bg-indigo-700">
-            Tenants
-          </RouterLink>
-          <button @click="handleLogout" class="block w-full text-left px-3 py-2 rounded hover:bg-indigo-700 mt-8">
-            Sair
-          </button>
-        </nav>
-      </aside>
-
-      <!-- Main -->
-      <main class="flex-1 p-8">
+  <MasterLayout @logout="handleLogout">
+    <div class="p-4 sm:p-6">
+      <div class="max-w-6xl mx-auto space-y-5">
         <!-- Error Banner -->
-        <div v-if="fetchError" class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4" role="alert">
+        <div
+          v-if="fetchError"
+          class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl shadow-sm"
+          role="alert"
+          aria-live="polite"
+        >
           {{ fetchError }}
         </div>
 
-        <!-- Stats -->
-        <div v-if="stats" class="grid grid-cols-5 gap-4 mb-8">
-          <div class="bg-white rounded-lg shadow p-4">
-            <p class="text-sm text-gray-500">Total Tenants</p>
-            <p class="text-2xl font-bold">{{ stats.tenants_count }}</p>
-          </div>
-          <div class="bg-white rounded-lg shadow p-4">
-            <p class="text-sm text-gray-500">Ativos</p>
-            <p class="text-2xl font-bold text-green-600">{{ stats.active_tenants_count }}</p>
-          </div>
-          <div class="bg-white rounded-lg shadow p-4">
-            <p class="text-sm text-gray-500">Suspensos</p>
-            <p class="text-2xl font-bold text-red-600">{{ stats.suspended_tenants_count }}</p>
-          </div>
-          <div class="bg-white rounded-lg shadow p-4">
-            <p class="text-sm text-gray-500">Cancelados</p>
-            <p class="text-2xl font-bold text-gray-600">{{ stats.cancelled_tenants_count ?? 0 }}</p>
-          </div>
-          <div class="bg-white rounded-lg shadow p-4">
-            <p class="text-sm text-gray-500">Total Users</p>
-            <p class="text-2xl font-bold">{{ stats.users_count }}</p>
-          </div>
+        <!-- KPI Cards -->
+        <div
+          v-if="stats"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4"
+        >
+          <Card class="p-4">
+            <div class="flex items-center gap-3">
+              <div class="h-10 w-10 rounded-xl bg-indigo-600/10 text-indigo-700 flex items-center justify-center ring-1 ring-indigo-600/15" aria-hidden="true">
+                🏢
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm text-gray-500 font-medium">Total Tenants</p>
+                <p class="text-2xl font-bold text-gray-900 tabular-nums">{{ stats.total_tenants }}</p>
+              </div>
+            </div>
+          </Card>
+
+          <Card class="p-4">
+            <div class="flex items-center gap-3">
+              <div class="h-10 w-10 rounded-xl bg-green-600/10 text-green-700 flex items-center justify-center ring-1 ring-green-600/15" aria-hidden="true">
+                ✅
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm text-gray-500 font-medium">Ativos</p>
+                <p class="text-2xl font-bold text-green-700 tabular-nums">{{ stats.active_tenants }}</p>
+              </div>
+            </div>
+          </Card>
+
+          <Card class="p-4">
+            <div class="flex items-center gap-3">
+              <div class="h-10 w-10 rounded-xl bg-yellow-600/10 text-yellow-700 flex items-center justify-center ring-1 ring-yellow-600/15" aria-hidden="true">
+                ⏸
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm text-gray-500 font-medium">Suspensos</p>
+                <p class="text-2xl font-bold text-yellow-700 tabular-nums">{{ stats.suspended_tenants }}</p>
+              </div>
+            </div>
+          </Card>
+
+          <Card class="p-4">
+            <div class="flex items-center gap-3">
+              <div class="h-10 w-10 rounded-xl bg-gray-600/10 text-gray-700 flex items-center justify-center ring-1 ring-gray-600/15" aria-hidden="true">
+                ⛔
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm text-gray-500 font-medium">Cancelados</p>
+                <p class="text-2xl font-bold text-gray-700 tabular-nums">{{ stats.cancelled_tenants }}</p>
+              </div>
+            </div>
+          </Card>
+
+          <Card class="p-4">
+            <div class="flex items-center gap-3">
+              <div class="h-10 w-10 rounded-xl bg-indigo-500/10 text-indigo-700 flex items-center justify-center ring-1 ring-indigo-500/15" aria-hidden="true">
+                👥
+              </div>
+              <div class="min-w-0">
+                <p class="text-sm text-gray-500 font-medium">Total Users</p>
+                <p class="text-2xl font-bold text-gray-900 tabular-nums">{{ stats.total_users }}</p>
+              </div>
+            </div>
+          </Card>
         </div>
 
         <!-- Header -->
-        <div class="flex items-center justify-between mb-6">
-          <h1 class="text-2xl font-bold text-gray-800">Tenants</h1>
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold text-gray-900">Tenants</h1>
+            <p class="text-sm text-gray-500 mt-1">Visao geral do SaaS e acao rapida para ativar/suspender.</p>
+          </div>
+
           <RouterLink
             to="/master/tenants/new"
-            class="bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700"
+            class="inline-flex items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white px-5 py-2.5 text-sm font-semibold shadow-sm transition-colors"
           >
-            Novo Tenant
+            + Novo Tenant
           </RouterLink>
         </div>
 
         <!-- Search -->
-        <div class="mb-4">
-          <input
-            v-model="search"
-            @input="debouncedFetch"
-            type="text"
-            placeholder="Buscar por nome..."
-            class="w-full max-w-md border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
+        <div class="flex flex-col sm:flex-row sm:items-end gap-3 sm:gap-4">
+          <div class="flex-1">
+            <label for="tenant-search" class="block text-xs font-medium text-gray-500 mb-1">Buscar</label>
+            <input
+              id="tenant-search"
+              v-model="search"
+              @input="debouncedFetch"
+              type="text"
+              placeholder="Buscar por nome..."
+              class="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm shadow-sm outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-500"
+            />
+          </div>
         </div>
 
-        <!-- Table -->
-        <div class="bg-white rounded-lg shadow overflow-hidden">
-          <table class="w-full text-left">
-            <thead class="bg-gray-50 border-b">
-              <tr>
-                <th class="px-4 py-3 text-sm font-medium text-gray-500">Nome</th>
-                <th class="px-4 py-3 text-sm font-medium text-gray-500">Slug</th>
-                <th class="px-4 py-3 text-sm font-medium text-gray-500">Plano</th>
-                <th class="px-4 py-3 text-sm font-medium text-gray-500">Status</th>
-                <th class="px-4 py-3 text-sm font-medium text-gray-500">Pedidos</th>
-                <th class="px-4 py-3 text-sm font-medium text-gray-500">Users</th>
-                <th class="px-4 py-3 text-sm font-medium text-gray-500">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="tenant in tenants" :key="tenant.id" class="border-b hover:bg-gray-50">
-                <td class="px-4 py-3">
-                  <RouterLink :to="`/master/tenants/${tenant.id}`" class="text-indigo-600 hover:underline">
-                    {{ tenant.name }}
-                  </RouterLink>
-                </td>
-                <td class="px-4 py-3 text-gray-600">{{ tenant.slug }}</td>
-                <td class="px-4 py-3">
-                  <span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800">{{ tenant.plan }}</span>
-                </td>
-                <td class="px-4 py-3">
-                  <span
-                    class="px-2 py-1 text-xs rounded-full"
-                    :class="tenant.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
+        <!-- Table Card -->
+        <Card>
+          <div class="overflow-x-auto">
+            <div v-if="loading" class="min-h-[240px] flex items-center justify-center p-6" role="status" aria-live="polite">
+              <div class="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" aria-hidden="true"></div>
+              <span class="ml-3 text-sm text-gray-600 font-medium">Carregando...</span>
+            </div>
+
+            <template v-else>
+              <table class="w-full text-left min-w-[920px]">
+                <thead class="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th class="px-5 py-3 text-sm font-semibold text-gray-600">Nome</th>
+                    <th class="px-5 py-3 text-sm font-semibold text-gray-600">Slug</th>
+                    <th class="px-5 py-3 text-sm font-semibold text-gray-600">Plano</th>
+                    <th class="px-5 py-3 text-sm font-semibold text-gray-600">Status</th>
+                    <th class="px-5 py-3 text-sm font-semibold text-gray-600">Pedidos</th>
+                    <th class="px-5 py-3 text-sm font-semibold text-gray-600">Users</th>
+                    <th class="px-5 py-3 text-sm font-semibold text-gray-600">Ações</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr
+                    v-for="tenant in tenants"
+                    :key="tenant.id"
+                    class="border-b last:border-b-0 odd:bg-white even:bg-gray-50 hover:bg-gray-100/80 transition-colors"
                   >
-                    {{ tenant.status }}
-                  </span>
-                </td>
-                <td class="px-4 py-3 text-gray-600">{{ tenant.orders_count ?? 0 }}</td>
-                <td class="px-4 py-3 text-gray-600">{{ tenant.users_count ?? 0 }}</td>
-                <td class="px-4 py-3">
-                  <button
-                    v-if="tenant.status === 'active'"
-                    @click="toggleStatus(tenant, 'suspend')"
-                    :disabled="togglingId === tenant.id"
-                    class="text-red-600 hover:underline text-sm disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {{ togglingId === tenant.id ? 'Aguarde...' : 'Suspender' }}
-                  </button>
-                  <button
-                    v-else
-                    @click="toggleStatus(tenant, 'activate')"
-                    :disabled="togglingId === tenant.id"
-                    class="text-green-600 hover:underline text-sm disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {{ togglingId === tenant.id ? 'Aguarde...' : 'Ativar' }}
-                  </button>
-                </td>
-              </tr>
-              <tr v-if="tenants.length === 0">
-                <td colspan="7" class="px-4 py-8 text-center text-gray-400">Nenhum tenant encontrado.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+                    <td class="px-5 py-4">
+                      <RouterLink
+                        :to="`/master/tenants/${tenant.id}`"
+                        class="text-indigo-700 hover:text-indigo-600 font-semibold transition-colors"
+                      >
+                        {{ tenant.name }}
+                      </RouterLink>
+                    </td>
+                    <td class="px-5 py-4 text-gray-600 font-mono text-xs">{{ tenant.slug }}</td>
+                    <td class="px-5 py-4">
+                      <Badge :label="tenant.plan" tone="info" />
+                    </td>
+                    <td class="px-5 py-4">
+                      <Badge :label="tenant.status" :tone="statusTone(tenant.status)" />
+                    </td>
+                    <td class="px-5 py-4 text-gray-700 tabular-nums">{{ tenant.orders_count ?? 0 }}</td>
+                    <td class="px-5 py-4 text-gray-700 tabular-nums">{{ tenant.users_count ?? 0 }}</td>
+                    <td class="px-5 py-4">
+                      <div class="flex items-center gap-2">
+                        <Button
+                          v-if="tenant.status === 'active'"
+                          size="sm"
+                          variant="danger"
+                          :disabled="togglingId === tenant.id"
+                          @click="toggleStatus(tenant, 'suspend')"
+                        >
+                          {{ togglingId === tenant.id ? 'Aguarde...' : 'Suspender' }}
+                        </Button>
+                        <Button
+                          v-else
+                          size="sm"
+                          variant="primary"
+                          :disabled="togglingId === tenant.id"
+                          @click="toggleStatus(tenant, 'activate')"
+                        >
+                          {{ togglingId === tenant.id ? 'Aguarde...' : 'Ativar' }}
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr v-if="!tenants.length">
+                    <td colspan="7" class="px-5 py-14 text-center">
+                      <div class="mx-auto max-w-sm">
+                        <div class="text-5xl mb-3" aria-hidden="true">🏷️</div>
+                        <p class="text-gray-900 font-bold">Nenhum tenant encontrado</p>
+                        <p class="text-sm text-gray-500 mt-1">Tente ajustar o termo de busca ou crie um novo tenant.</p>
+                        <div class="mt-4">
+                          <RouterLink
+                            to="/master/tenants/new"
+                            class="inline-flex items-center justify-center rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 text-sm font-semibold shadow-sm transition-colors"
+                          >
+                            + Criar Tenant
+                          </RouterLink>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </template>
+          </div>
+        </Card>
 
         <!-- Pagination -->
-        <div v-if="meta.last_page > 1" class="flex justify-center mt-6 space-x-2">
-          <button
-            v-for="page in meta.last_page"
-            :key="page"
-            @click="fetchTenants(page)"
-            class="px-3 py-1 rounded text-sm"
-            :class="page === meta.current_page ? 'bg-indigo-600 text-white' : 'bg-white border text-gray-600 hover:bg-gray-50'"
-          >
-            {{ page }}
-          </button>
+        <div v-if="meta?.last_page > 1" class="flex items-center justify-between gap-3 pt-1">
+          <p class="text-sm text-gray-600">{{ meta.total }} tenants</p>
+          <div class="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="secondary"
+              :disabled="meta.current_page <= 1"
+              @click="fetchTenants(meta.current_page - 1)"
+            >
+              ← Anterior
+            </Button>
+            <span class="text-sm font-semibold text-gray-700 tabular-nums">
+              {{ meta.current_page }} / {{ meta.last_page }}
+            </span>
+            <Button
+              size="sm"
+              variant="secondary"
+              :disabled="meta.current_page >= meta.last_page"
+              @click="fetchTenants(meta.current_page + 1)"
+            >
+              Próximo →
+            </Button>
+          </div>
         </div>
-      </main>
+      </div>
     </div>
-  </div>
+  </MasterLayout>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue';
 import { useRouter, RouterLink } from 'vue-router';
+import MasterLayout from '../components/MasterLayout.vue';
+import Card from '../components/ui/Card.vue';
+import Button from '../components/ui/Button.vue';
+import Badge from '../components/ui/Badge.vue';
 import { api, useMasterAuthStore } from '../stores/auth.js';
 
 const auth = useMasterAuthStore();
@@ -230,4 +318,11 @@ onMounted(() => {
   fetchTenants();
   fetchStats();
 });
+
+function statusTone(status) {
+  if (status === 'active') return 'success';
+  if (status === 'suspended') return 'warning';
+  if (status === 'cancelled') return 'danger';
+  return 'neutral';
+}
 </script>

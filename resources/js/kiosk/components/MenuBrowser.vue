@@ -1,22 +1,32 @@
 <template>
-  <div class="flex flex-col h-full bg-gray-900 text-white">
+  <div class="flex flex-col h-full overflow-hidden bg-gray-900 text-white">
     <!-- Top bar -->
     <header class="shrink-0 bg-gray-800 border-b border-gray-700 px-8 py-5 flex items-center justify-between">
       <div>
         <h1 class="text-3xl font-bold">Cardápio</h1>
         <p class="text-gray-400">{{ cart.customerName }} · {{ orderTypeLabel }}</p>
       </div>
-      <button @click="$emit('restart')" class="text-gray-500 hover:text-white text-sm underline">
+      <button
+        type="button"
+        @click="$emit('restart')"
+        class="text-gray-500 hover:text-white text-sm underline"
+      >
         Recomeçar
       </button>
     </header>
 
     <!-- Category tabs -->
-    <nav class="flex gap-2 px-6 py-4 overflow-x-auto border-b border-gray-700 bg-gray-800 shrink-0">
+    <nav
+      class="flex gap-2 px-6 py-4 overflow-x-auto border-b border-gray-700 bg-gray-800 shrink-0"
+      aria-label="Categorias"
+    >
       <button
         v-for="cat in categories"
         :key="cat.id"
         @click="activeCategory = cat.id"
+        type="button"
+        role="tab"
+        :aria-selected="activeCategory === cat.id"
         :class="[
           'px-6 py-3 rounded-full font-semibold whitespace-nowrap transition-all text-lg',
           activeCategory === cat.id
@@ -31,7 +41,13 @@
     <!-- Products grid -->
     <div class="flex flex-1 overflow-hidden">
       <div class="flex-1 overflow-y-auto p-6">
-        <div v-if="isLoading" class="flex items-center justify-center h-64">
+        <div
+          v-if="isLoading"
+          class="flex items-center justify-center h-64"
+          role="status"
+          aria-live="polite"
+          aria-label="Carregando menu"
+        >
           <div class="w-12 h-12 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
         </div>
         <div v-else class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
@@ -52,7 +68,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import api from '../../shared/api.js';
 import { useCartStore } from '../stores/cart.js';
 import ProductCard from './ProductCard.vue';

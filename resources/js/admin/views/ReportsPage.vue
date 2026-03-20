@@ -2,11 +2,19 @@
   <div class="p-6 space-y-8">
     <div class="flex items-center justify-between">
       <h2 class="text-2xl font-bold text-gray-800">Relatórios</h2>
-      <select v-model="days" @change="load" class="border rounded-xl px-4 py-2 text-sm bg-white focus:ring-2 focus:ring-orange-500 outline-none">
-        <option :value="7">Últimos 7 dias</option>
-        <option :value="14">Últimos 14 dias</option>
-        <option :value="30">Últimos 30 dias</option>
-      </select>
+      <div class="flex flex-col">
+        <label class="text-xs text-gray-500 mb-1" for="report-days">Período</label>
+        <select
+          id="report-days"
+          v-model="days"
+          @change="load"
+          class="border rounded-xl px-4 py-2 text-sm bg-white focus:ring-2 focus:ring-orange-500 outline-none"
+        >
+          <option :value="7">Últimos 7 dias</option>
+          <option :value="14">Últimos 14 dias</option>
+          <option :value="30">Últimos 30 dias</option>
+        </select>
+      </div>
     </div>
 
     <!-- KPI Cards -->

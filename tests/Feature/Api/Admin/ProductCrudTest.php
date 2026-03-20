@@ -54,7 +54,7 @@ class ProductCrudTest extends TestCase
         ];
 
         $response = $this->actingAs($this->admin, 'sanctum')
-            ->withoutMiddleware(['tenant', 'tenant.active'])
+            ->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class, \App\Http\Middleware\RoleMiddleware::class])
             ->postJson('/api/v1/admin/products', $payload);
 
         $response->assertStatus(201)
@@ -78,7 +78,7 @@ class ProductCrudTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->admin, 'sanctum')
-            ->withoutMiddleware(['tenant', 'tenant.active'])
+            ->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class, \App\Http\Middleware\RoleMiddleware::class])
             ->putJson("/api/v1/admin/products/{$product->id}", [
                 'name'  => 'Updated Name',
                 'price' => 35.50,
@@ -103,7 +103,7 @@ class ProductCrudTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->admin, 'sanctum')
-            ->withoutMiddleware(['tenant', 'tenant.active'])
+            ->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class, \App\Http\Middleware\RoleMiddleware::class])
             ->deleteJson("/api/v1/admin/products/{$product->id}");
 
         $response->assertOk()
@@ -126,7 +126,7 @@ class ProductCrudTest extends TestCase
         ]);
 
         $response = $this->actingAs($this->admin, 'sanctum')
-            ->withoutMiddleware(['tenant', 'tenant.active'])
+            ->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class, \App\Http\Middleware\RoleMiddleware::class])
             ->getJson("/api/v1/admin/products/{$otherProduct->id}");
 
         $response->assertStatus(404);
@@ -142,7 +142,7 @@ class ProductCrudTest extends TestCase
         ];
 
         $response = $this->actingAs($this->admin, 'sanctum')
-            ->withoutMiddleware(['tenant', 'tenant.active'])
+            ->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class, \App\Http\Middleware\RoleMiddleware::class])
             ->postJson('/api/v1/admin/products', $payload);
 
         $response->assertStatus(422)
@@ -158,7 +158,7 @@ class ProductCrudTest extends TestCase
         ];
 
         $response = $this->actingAs($this->admin, 'sanctum')
-            ->withoutMiddleware(['tenant', 'tenant.active'])
+            ->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class, \App\Http\Middleware\RoleMiddleware::class])
             ->postJson('/api/v1/admin/products', $payload);
 
         $response->assertStatus(422)
@@ -174,7 +174,7 @@ class ProductCrudTest extends TestCase
         ];
 
         $response = $this->actingAs($this->admin, 'sanctum')
-            ->withoutMiddleware(['tenant', 'tenant.active'])
+            ->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class, \App\Http\Middleware\RoleMiddleware::class])
             ->postJson('/api/v1/admin/products', $payload);
 
         $response->assertStatus(422)
@@ -190,7 +190,7 @@ class ProductCrudTest extends TestCase
         ];
 
         $response = $this->actingAs($this->admin, 'sanctum')
-            ->withoutMiddleware(['tenant', 'tenant.active'])
+            ->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class, \App\Http\Middleware\RoleMiddleware::class])
             ->postJson('/api/v1/admin/products', $payload);
 
         $response->assertStatus(422)
@@ -207,7 +207,7 @@ class ProductCrudTest extends TestCase
         ];
 
         $response = $this->actingAs($this->admin, 'sanctum')
-            ->withoutMiddleware(['tenant', 'tenant.active'])
+            ->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class, \App\Http\Middleware\RoleMiddleware::class])
             ->postJson('/api/v1/admin/products', $payload);
 
         $response->assertStatus(422)
@@ -224,7 +224,7 @@ class ProductCrudTest extends TestCase
         ];
 
         $response = $this->actingAs($this->admin, 'sanctum')
-            ->withoutMiddleware(['tenant', 'tenant.active'])
+            ->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class, \App\Http\Middleware\RoleMiddleware::class])
             ->postJson('/api/v1/admin/products', $payload);
 
         $response->assertStatus(422)

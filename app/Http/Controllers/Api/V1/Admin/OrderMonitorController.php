@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
+use App\Support\Helpers\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -14,6 +15,7 @@ class OrderMonitorController extends Controller
     {
         $query = Order::with(['items'])
             ->withoutGlobalScopes()
+            ->where('tenant_id', TenantContext::getId())
             ->orderByDesc('created_at');
 
         if ($request->has('status')) {
@@ -24,7 +26,8 @@ class OrderMonitorController extends Controller
             $query->whereDate('created_at', $request->date);
         }
 
-        $orders = $query->paginate($request->integer('per_page', 20));
+        $perPage = min($request->integer('per_page', 20), 100);
+        $orders = $query->paginate($perPage);
 
         return response()->json([
             'data' => OrderResource::collection($orders->items()),

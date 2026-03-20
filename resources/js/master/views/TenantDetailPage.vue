@@ -54,6 +54,7 @@
 
             <div class="flex space-x-3 pt-4 border-t">
               <button
+                type="button"
                 v-if="tenant.status === 'active'"
                 @click="toggleStatus('suspend')"
                 class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
@@ -61,6 +62,7 @@
                 Suspender
               </button>
               <button
+                type="button"
                 v-else
                 @click="toggleStatus('activate')"
                 class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
@@ -77,7 +79,9 @@
           </div>
         </div>
 
-        <div v-else class="text-gray-400">Carregando...</div>
+        <div v-else class="text-gray-400" role="status" aria-live="polite">
+          Carregando...
+        </div>
       </main>
     </div>
   </div>

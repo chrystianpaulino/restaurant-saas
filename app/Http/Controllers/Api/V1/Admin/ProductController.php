@@ -22,6 +22,7 @@ class ProductController extends Controller
     public function index(): JsonResponse
     {
         $products = Product::withoutGlobalScopes()
+            ->where('tenant_id', TenantContext::getId())
             ->with('category')
             ->orderBy('sort_order')
             ->get();
@@ -45,7 +46,7 @@ class ProductController extends Controller
 
     public function show(int $id): JsonResponse
     {
-        $product = Product::withoutGlobalScopes()->with('category')->find($id);
+        $product = Product::with('category')->find($id);
         abort_unless($product, 404, 'Product not found.');
 
         return response()->json(['data' => new ProductResource($product)]);

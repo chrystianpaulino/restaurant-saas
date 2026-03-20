@@ -7,6 +7,7 @@ use App\Domain\Catalog\Repositories\EloquentCategoryRepository;
 use App\Domain\Catalog\Repositories\EloquentProductRepository;
 use App\Domain\Catalog\Repositories\ProductRepositoryInterface;
 use App\Domain\Catalog\Services\CatalogService;
+use App\Domain\Catalog\Services\MenuScheduleService;
 use App\Domain\Order\Repositories\EloquentOrderRepository;
 use App\Domain\Order\Repositories\OrderRepositoryInterface;
 use App\Domain\Payment\Gateways\MercadoPagoPixGateway;
@@ -34,6 +35,8 @@ class RepositoryServiceProvider extends ServiceProvider
                 categories: $app->make(CategoryRepositoryInterface::class),
             );
         });
+
+        $this->app->singleton(MenuScheduleService::class);
 
         $this->app->singleton(MercadoPagoPixGateway::class, function () {
             return new MercadoPagoPixGateway(

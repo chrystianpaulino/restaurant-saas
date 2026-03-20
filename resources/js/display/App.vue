@@ -1,5 +1,5 @@
 <template>
-  <div class="min-h-screen bg-gray-950 text-white font-sans">
+  <div class="h-screen overflow-hidden bg-gray-950 text-white font-sans">
     <!-- Login Screen -->
     <div
       v-if="!isAuthenticated"
@@ -66,97 +66,76 @@
 
     <!-- Display Board -->
     <template v-else>
-      <div class="p-6">
+      <div class="h-full flex flex-col p-4 sm:p-6 gap-4">
         <!-- Header -->
-        <header class="flex items-center justify-between mb-8">
-          <div class="flex items-center gap-4">
-            <h1 class="text-4xl font-black text-orange-400">Pedidos</h1>
-            <span
-              :class="[
-                'w-3 h-3 rounded-full',
-                store.connected ? 'bg-green-400' : 'bg-red-400 animate-pulse',
-              ]"
-              :aria-label="store.connected ? 'Conectado' : 'Desconectado'"
-              role="status"
-            ></span>
+        <header class="flex items-start justify-between">
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center gap-4">
+              <h1 class="text-[clamp(1.6rem,2.6vw,2.5rem)] font-black text-orange-400 leading-none">
+                Pedidos
+              </h1>
+              <span
+                :class="[
+                  'w-4 h-4 sm:w-5 sm:h-5 rounded-full',
+                  store.connected ? 'bg-green-400' : 'bg-red-400 animate-pulse',
+                ]"
+                :aria-label="store.connected ? 'Conectado' : 'Desconectado'"
+                role="status"
+              ></span>
+            </div>
+            <p class="text-gray-400 text-sm sm:text-base">
+              Atualizacao em tempo real • {{ boardOrders.length }} pedidos ativos
+            </p>
           </div>
-          <div class="text-right">
-            <p class="text-3xl font-bold tabular-nums">{{ time }}</p>
+
+          <div class="text-right flex flex-col items-end gap-1">
+            <p class="text-[clamp(1.5rem,2.2vw,2.3rem)] font-bold tabular-nums leading-none">
+              {{ time }}
+            </p>
             <p class="text-gray-500 text-sm">{{ date }}</p>
           </div>
         </header>
 
-        <!-- Section: Ready -->
-        <section v-if="store.readyOrders.length" class="mb-8" aria-label="Pedidos prontos">
-          <h2 class="text-2xl font-bold text-green-400 mb-4 flex items-center gap-2">
-            <span
-              class="w-3 h-3 rounded-full bg-green-400 animate-pulse inline-block"
-              aria-hidden="true"
-            ></span>
-            Prontos para retirar
-          </h2>
-          <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-4">
-            <OrderTile
-              v-for="order in store.readyOrders"
-              :key="order.id"
-              :order="order"
-              :is-recently-ready="store.recentlyReadyIds.has(order.id)"
-            />
+        <!-- Grid -->
+        <div class="flex-1 overflow-hidden">
+          <!-- Empty state -->
+          <div
+            v-if="!store.hasOrders && !store.loading"
+            class="h-full flex items-center justify-center text-gray-400"
+            role="status"
+            aria-label="Nenhum pedido ativo"
+          >
+            <div class="text-center">
+              <div class="text-6xl mb-3">🍽️</div>
+              <p class="text-3xl font-bold text-white/80">Nenhum pedido ativo</p>
+              <p class="text-sm mt-2">Quando um pedido chegar, ele aparecerá aqui.</p>
+            </div>
           </div>
-        </section>
 
-        <!-- Section: In Progress -->
-        <section
-          v-if="store.inProgressOrders.length"
-          class="mb-8"
-          aria-label="Pedidos em preparo"
-        >
-          <h2 class="text-xl font-bold text-yellow-300 mb-4 flex items-center gap-2">
-            <span
-              class="w-3 h-3 rounded-full bg-yellow-400 inline-block"
-              aria-hidden="true"
-            ></span>
-            Em preparo
-          </h2>
-          <div class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 gap-3">
-            <OrderTile
-              v-for="order in store.inProgressOrders"
-              :key="order.id"
-              :order="order"
-              :is-recently-ready="false"
-            />
+          <!-- Loading -->
+          <div
+            v-else-if="store.loading"
+            class="h-full flex items-center justify-center"
+            role="status"
+            aria-label="Carregando pedidos"
+          >
+            <div class="flex flex-col items-center">
+              <div class="w-14 h-14 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
+              <p class="text-gray-400 mt-4 text-lg">Carregando pedidos...</p>
+            </div>
           </div>
-        </section>
 
-        <!-- Section: Pending -->
-        <section v-if="store.pendingOrders.length" aria-label="Pedidos aguardando">
-          <h2 class="text-lg font-bold text-gray-400 mb-4">Aguardando confirmacao</h2>
-          <div class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-10 gap-2">
-            <OrderTile
-              v-for="order in store.pendingOrders"
-              :key="order.id"
-              :order="order"
-              :is-recently-ready="false"
-            />
+          <!-- Orders board -->
+          <div v-else class="h-full overflow-y-auto pr-1">
+            <div class="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4 sm:gap-6 items-start pb-6">
+              <OrderTile
+                v-for="order in boardOrders"
+                :key="order.id"
+                :order="order"
+                :is-recently-ready="store.recentlyReadyIds.has(order.id)"
+              />
+            </div>
           </div>
-        </section>
-
-        <!-- Empty state -->
-        <div
-          v-if="!store.hasOrders && !store.loading"
-          class="flex flex-col items-center justify-center h-64 text-gray-700"
-        >
-          <p class="text-2xl font-bold">Nenhum pedido ativo</p>
-        </div>
-
-        <!-- Loading -->
-        <div
-          v-if="store.loading"
-          class="flex items-center justify-center h-64"
-          role="status"
-          aria-label="Carregando pedidos"
-        >
-          <p class="text-gray-500 text-lg">Carregando pedidos...</p>
         </div>
       </div>
     </template>
@@ -164,7 +143,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { computed, ref, onMounted, onUnmounted } from 'vue';
 import { storeToRefs } from 'pinia';
 import api from '../shared/api.js';
 import { createEcho, disconnectEcho } from '../shared/useEcho.js';
@@ -172,7 +151,7 @@ import { useDisplayStore } from './stores/display.js';
 import OrderTile from './components/OrderTile.vue';
 
 const store = useDisplayStore();
-const { connected } = storeToRefs(store);
+const { connected, pendingOrders, inProgressOrders, readyOrders } = storeToRefs(store);
 
 const isAuthenticated = ref(false);
 const loginEmail = ref('');
@@ -185,6 +164,11 @@ const tenantId = ref(null);
 
 let clockInterval = null;
 let echoChannel = null;
+
+const boardOrders = computed(() => {
+  // Priority: Ready first, then in progress, then pending.
+  return [...readyOrders.value, ...inProgressOrders.value, ...pendingOrders.value];
+});
 
 function tick() {
   const now = new Date();

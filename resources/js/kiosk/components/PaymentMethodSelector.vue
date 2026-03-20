@@ -1,6 +1,10 @@
 <template>
-  <div class="flex flex-col items-center justify-center h-full bg-gray-900 text-white p-8">
-    <button @click="$emit('back')" class="absolute top-8 left-8 text-gray-400 hover:text-white text-xl">
+  <div class="flex flex-col items-center justify-center h-full bg-gray-900 text-white p-6 sm:p-8">
+    <button
+      type="button"
+      @click="$emit('back')"
+      class="absolute top-8 left-8 text-gray-400 hover:text-white text-xl"
+    >
       ← Voltar
     </button>
 
@@ -10,10 +14,12 @@
       <p class="text-xl text-gray-400">Total: {{ formatPrice(total) }}</p>
     </div>
 
-    <div class="flex gap-8">
+    <div class="flex flex-col sm:flex-row items-center gap-6 sm:gap-8">
       <!-- PIX -->
       <button
         @click="$emit('select', 'pix')"
+        type="button"
+        aria-label="Pagar com PIX"
         class="flex flex-col items-center justify-center w-64 h-64 rounded-3xl bg-green-600 hover:bg-green-500 active:scale-95 transition-all shadow-2xl"
       >
         <span class="text-7xl mb-4">📱</span>
@@ -24,6 +30,8 @@
       <!-- Pinpad / Cartão -->
       <button
         @click="$emit('select', 'pinpad')"
+        type="button"
+        aria-label="Pagar com Cartão na maquininha"
         class="flex flex-col items-center justify-center w-64 h-64 rounded-3xl bg-blue-600 hover:bg-blue-500 active:scale-95 transition-all shadow-2xl"
       >
         <span class="text-7xl mb-4">💳</span>

@@ -51,7 +51,7 @@ class MercadoPagoPixGateway implements PaymentGatewayInterface
                     'payment_method_id'  => 'pix',
                     'payer'              => [
                         'first_name' => $dto->customerName,
-                        'email'      => 'customer@placeholder.com',
+                        'email'      => "order_{$dto->orderId}_{$dto->tenantId}@noreply.kiosk.local",
                     ],
                 ]);
 
@@ -180,7 +180,7 @@ class MercadoPagoPixGateway implements PaymentGatewayInterface
     private function isSandbox(): bool
     {
         return empty($this->accessToken)
-            || str_starts_with($this->accessToken, 'TEST-SANDBOX');
+            || str_starts_with($this->accessToken, 'TEST-');
     }
 
     private function sandboxInitiate(InitiatePaymentDTO $dto): PaymentResultDTO

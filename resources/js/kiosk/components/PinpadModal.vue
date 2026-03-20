@@ -1,5 +1,11 @@
 <template>
-  <div class="fixed inset-0 z-40 flex items-center justify-center bg-black/80 p-6">
+  <div
+    class="fixed inset-0 z-40 flex items-center justify-center bg-black/80 p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Pagamento na maquininha"
+    tabindex="-1"
+  >
     <div class="bg-gray-800 rounded-3xl p-8 max-w-md w-full text-white text-center shadow-2xl">
 
       <!-- Aprovado -->
@@ -15,19 +21,24 @@
         <h2 class="text-4xl font-bold text-red-400 mb-2">Recusado</h2>
         <p class="text-gray-300 text-xl mb-6">Tente novamente ou escolha outro método.</p>
         <button
+          type="button"
           @click="$emit('retry')"
           class="px-10 py-4 text-xl font-bold rounded-2xl bg-orange-500 hover:bg-orange-400 active:scale-95 transition-all mr-4"
         >
           Tentar novamente
         </button>
-        <button @click="$emit('cancel')" class="text-gray-500 hover:text-white text-sm underline block mt-4 mx-auto">
+        <button
+          type="button"
+          @click="$emit('cancel')"
+          class="text-gray-500 hover:text-white text-sm underline block mt-4 mx-auto"
+        >
           Cancelar pedido
         </button>
       </div>
 
       <!-- Aguardando -->
       <div v-else>
-        <h2 class="text-3xl font-bold mb-2">Pague na maquininha</h2>
+        <h2 id="pinpad-modal-title" class="text-3xl font-bold mb-2">Pague na maquininha</h2>
         <p class="text-gray-400 mb-8">Insira, aproxime ou passe seu cartão na maquininha</p>
 
         <div class="text-8xl mb-6 animate-pulse">💳</div>
@@ -58,7 +69,11 @@
           Aguardando pagamento...
         </div>
 
-        <button @click="$emit('cancel')" class="mt-6 text-gray-500 hover:text-white text-sm underline">
+        <button
+          type="button"
+          @click="$emit('cancel')"
+          class="mt-6 text-gray-500 hover:text-white text-sm underline"
+        >
           Cancelar pedido
         </button>
       </div>

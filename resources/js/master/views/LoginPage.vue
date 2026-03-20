@@ -3,7 +3,12 @@
     <div class="w-full max-w-md bg-white rounded-lg shadow p-8">
       <h1 class="text-2xl font-bold text-gray-800 mb-6 text-center">Master Admin</h1>
 
-      <div v-if="error" class="bg-red-50 text-red-600 p-3 rounded mb-4 text-sm">
+      <div
+        v-if="error"
+        class="bg-red-50 text-red-600 p-3 rounded mb-4 text-sm"
+        role="alert"
+        aria-live="polite"
+      >
         {{ error }}
       </div>
 
@@ -14,6 +19,7 @@
             v-model="email"
             type="email"
             required
+            autocomplete="email"
             class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
@@ -24,6 +30,7 @@
             v-model="password"
             type="password"
             required
+            autocomplete="current-password"
             class="w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>

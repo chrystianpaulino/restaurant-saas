@@ -68,7 +68,7 @@ class PlaceOrderTest extends TestCase
             ['product_id' => $productB->id, 'quantity' => 1],
         ]);
 
-        $response = $this->withoutMiddleware(['tenant', 'tenant.active'])
+        $response = $this->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class])
             ->postJson('/api/v1/kiosk/orders', $payload);
 
         $response->assertStatus(201)
@@ -108,7 +108,7 @@ class PlaceOrderTest extends TestCase
             ['product_id' => $unavailable->id, 'quantity' => 1],
         ]);
 
-        $response = $this->withoutMiddleware(['tenant', 'tenant.active'])
+        $response = $this->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class])
             ->postJson('/api/v1/kiosk/orders', $payload);
 
         $response->assertStatus(422);
@@ -133,7 +133,7 @@ class PlaceOrderTest extends TestCase
             ['product_id' => $product->id, 'quantity' => 3, 'notes' => 'No onions'],
         ]);
 
-        $response = $this->withoutMiddleware(['tenant', 'tenant.active'])
+        $response = $this->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class])
             ->postJson('/api/v1/kiosk/orders', $payload);
 
         $response->assertStatus(201);
@@ -160,7 +160,7 @@ class PlaceOrderTest extends TestCase
             ],
         ];
 
-        $response = $this->withoutMiddleware(['tenant', 'tenant.active'])
+        $response = $this->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class])
             ->postJson('/api/v1/kiosk/orders', $payload);
 
         $response->assertStatus(422)
@@ -181,7 +181,7 @@ class PlaceOrderTest extends TestCase
             ['product_id' => $p3->id, 'quantity' => 1],
         ]);
 
-        $response = $this->withoutMiddleware(['tenant', 'tenant.active'])
+        $response = $this->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class])
             ->postJson('/api/v1/kiosk/orders', $payload);
 
         $response->assertStatus(201);
@@ -201,7 +201,7 @@ class PlaceOrderTest extends TestCase
             ['product_id' => $product->id, 'quantity' => 1],
         ]);
 
-        $this->withoutMiddleware(['tenant', 'tenant.active'])
+        $this->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class])
             ->postJson('/api/v1/kiosk/orders', $payload);
 
         Event::assertDispatched(OrderCreated::class, function (OrderCreated $event) {
@@ -214,7 +214,7 @@ class PlaceOrderTest extends TestCase
     {
         $payload = $this->validOrderPayload([]);
 
-        $response = $this->withoutMiddleware(['tenant', 'tenant.active'])
+        $response = $this->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class])
             ->postJson('/api/v1/kiosk/orders', $payload);
 
         $response->assertStatus(422)
@@ -233,7 +233,7 @@ class PlaceOrderTest extends TestCase
             ],
         ];
 
-        $response = $this->withoutMiddleware(['tenant', 'tenant.active'])
+        $response = $this->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class])
             ->postJson('/api/v1/kiosk/orders', $payload);
 
         $response->assertStatus(422)
@@ -248,7 +248,7 @@ class PlaceOrderTest extends TestCase
             ['product_id' => $product->id, 'quantity' => 21],
         ]);
 
-        $response = $this->withoutMiddleware(['tenant', 'tenant.active'])
+        $response = $this->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class])
             ->postJson('/api/v1/kiosk/orders', $payload);
 
         $response->assertStatus(422)
@@ -261,7 +261,7 @@ class PlaceOrderTest extends TestCase
             ['product_id' => 99999, 'quantity' => 1],
         ]);
 
-        $response = $this->withoutMiddleware(['tenant', 'tenant.active'])
+        $response = $this->withoutMiddleware([\App\Http\Middleware\ResolveTenant::class, \App\Http\Middleware\EnsureTenantIsActive::class])
             ->postJson('/api/v1/kiosk/orders', $payload);
 
         $response->assertStatus(422);

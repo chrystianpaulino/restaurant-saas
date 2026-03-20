@@ -6,6 +6,7 @@ use App\Domain\Order\Events\OrderCancelled;
 use App\Domain\Order\Events\OrderStatusUpdated;
 use App\Models\Order;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class EloquentOrderRepository implements OrderRepositoryInterface
 {
@@ -42,28 +43,30 @@ class EloquentOrderRepository implements OrderRepositoryInterface
 
     public function updateStatus(int $orderId, string $status): Order
     {
-        $order          = Order::findOrFail($orderId);
-        $previousStatus = $order->status->value;
+        return DB::transaction(function () use ($orderId, $status) {
+            $order          = Order::lockForUpdate()->findOrFail($orderId);
+            $previousStatus = $order->status->value;
 
-        $order->status = $status;
+            $order->status = $status;
 
-        if ($status === 'ready') {
-            $order->ready_at = now();
-        } elseif ($status === 'delivered') {
-            $order->delivered_at = now();
-        }
+            if ($status === 'ready') {
+                $order->ready_at = now();
+            } elseif ($status === 'delivered') {
+                $order->delivered_at = now();
+            }
 
-        $order->save();
+            $order->save();
 
-        $order = $order->fresh(['items']);
+            $order = $order->fresh(['items']);
 
-        event(new OrderStatusUpdated($order, $previousStatus, $status));
+            event(new OrderStatusUpdated($order, $previousStatus, $status));
 
-        if ($status === 'cancelled') {
-            event(new OrderCancelled($order, 'Status transitioned to cancelled'));
-        }
+            if ($status === 'cancelled') {
+                event(new OrderCancelled($order, 'Status transitioned to cancelled'));
+            }
 
-        return $order;
+            return $order;
+        });
     }
 
     public function getLastIdentifierSequence(): int

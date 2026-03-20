@@ -24,13 +24,20 @@
         </div>
         <div class="flex items-center gap-2">
           <button
+            type="button"
             @click="cart.removeItem(item.id)"
             class="w-8 h-8 rounded-full bg-gray-700 hover:bg-red-600 flex items-center justify-center font-bold transition-colors"
+            :aria-label="`Diminuir ${item.name}`"
           >−</button>
-          <span class="w-6 text-center font-bold text-white">{{ item.quantity }}</span>
+          <span
+            class="w-6 text-center font-bold text-white"
+            :aria-label="`Quantidade: ${item.quantity}`"
+          >{{ item.quantity }}</span>
           <button
+            type="button"
             @click="cart.addItem(item)"
             class="w-8 h-8 rounded-full bg-gray-700 hover:bg-green-600 flex items-center justify-center font-bold transition-colors"
+            :aria-label="`Aumentar ${item.name}`"
           >+</button>
         </div>
       </div>
@@ -42,6 +49,7 @@
         v-model="notesValue"
         @input="cart.setNotes(notesValue)"
         placeholder="Observações (opcional)..."
+        aria-label="Observações do pedido"
         rows="2"
         class="w-full bg-gray-800 text-gray-300 text-sm rounded-xl p-3 resize-none border border-gray-700 focus:border-orange-500 outline-none"
       />
@@ -60,6 +68,8 @@
       <button
         @click="$emit('checkout')"
         :disabled="cart.isEmpty"
+        type="button"
+        :aria-disabled="cart.isEmpty"
         class="w-full py-4 text-xl font-bold rounded-2xl bg-orange-500 hover:bg-orange-400 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 transition-all"
       >
         Finalizar pedido →

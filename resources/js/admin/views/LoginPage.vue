@@ -11,15 +11,19 @@
           <label class="block text-sm text-gray-400 mb-1">E-mail</label>
           <input v-model="form.email" type="email" required
             class="w-full bg-gray-700 text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-orange-500"
-            placeholder="admin@restaurante.com" />
+            placeholder="admin@restaurante.com"
+            autocomplete="email"
+          />
         </div>
         <div>
           <label class="block text-sm text-gray-400 mb-1">Senha</label>
           <input v-model="form.password" type="password" required
             class="w-full bg-gray-700 text-white rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-orange-500"
-            placeholder="••••••••" />
+            placeholder="••••••••"
+            autocomplete="current-password"
+          />
         </div>
-        <p v-if="error" class="text-red-400 text-sm">{{ error }}</p>
+        <p v-if="error" class="text-red-400 text-sm" role="alert" aria-live="polite">{{ error }}</p>
         <button type="submit" :disabled="isLoading"
           class="w-full py-4 font-bold rounded-2xl bg-orange-500 hover:bg-orange-400 disabled:opacity-50 transition-all text-white text-lg">
           {{ isLoading ? 'Entrando...' : 'Entrar' }}

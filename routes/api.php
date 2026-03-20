@@ -39,12 +39,15 @@ Route::prefix('v1')->group(function () {
             Route::get('menu/categories', [MenuController::class, 'categories']);
             Route::get('menu/categories/{categoryId}/products', [MenuController::class, 'products']);
 
-            Route::post('orders', [OrderController::class, 'store']);
+            Route::post('orders', [OrderController::class, 'store'])
+                ->middleware('throttle:20,1');
             Route::get('orders/{orderId}/payment-status', [OrderController::class, 'paymentStatus']);
 
             // Payment
-            Route::post('orders/{orderId}/payment/pix', [PaymentController::class, 'initiatePixPayment']);
-            Route::post('orders/{orderId}/payment/pinpad', [PaymentController::class, 'initiatePinpadPayment']);
+            Route::post('orders/{orderId}/payment/pix', [PaymentController::class, 'initiatePixPayment'])
+                ->middleware('throttle:10,1');
+            Route::post('orders/{orderId}/payment/pinpad', [PaymentController::class, 'initiatePinpadPayment'])
+                ->middleware('throttle:10,1');
             Route::get('orders/{orderId}/payment/status', [PaymentController::class, 'checkStatus']);
         });
 
