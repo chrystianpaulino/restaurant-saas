@@ -67,7 +67,7 @@ class PaymentServiceTest extends TestCase
             ->with(Mockery::type(InitiatePaymentDTO::class))
             ->andReturn($result);
 
-        $response = $this->service->initiatePixPayment(10, 1, 50.0, 'John');
+        $response = $this->service->initiatePixPayment(10, 1, '50.00', 'John');
 
         $this->assertEquals(1, $response['payment_id']);
         $this->assertEquals('qr-code-string', $response['pix_qr_code']);
